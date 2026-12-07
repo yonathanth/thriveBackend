@@ -183,9 +183,18 @@ export class MembersService {
     }
 
     // Sorting
-    const validSortFields = ['createdAt', 'fullName', 'subscriptionEndDate', 'firstRegisteredAt'];
+    const validSortFields = [
+      'createdAt',
+      'fullName',
+      'subscriptionStartDate',
+      'subscriptionEndDate',
+      'firstRegisteredAt',
+    ];
     const sortField = validSortFields.includes(sortBy) ? sortBy : 'createdAt';
     queryBuilder.orderBy(`member.${sortField}`, sortOrder);
+    // Many members share a start or join date; a stable tiebreaker keeps pages from
+    // repeating or skipping rows.
+    queryBuilder.addOrderBy('member.id', sortOrder);
 
     // Get total count
     const total = await queryBuilder.getCount();
